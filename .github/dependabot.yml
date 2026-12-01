@@ -1,11 +1,11 @@
 version: 2
 
-# No CI here yet, so a Dependabot PR is not validated by anything — read the
-# diff before merging. It is still worth having: it is how a RUSTSEC advisory
-# on a dependency turns into something actionable rather than a silent alert.
+# Third-party actions are pinned to a SHA: a version tag can be moved, only a
+# SHA cannot. Dependabot is what keeps those pins (and their version comment)
+# up to date.
 updates:
-  # One grouped PR a month for the routine bumps, and a separate PR per major,
-  # so a breaking change never holds the rest of them hostage.
+  # Crates: one grouped PR a month for the routine bumps, and a separate PR
+  # per major, so a breaking change never holds the rest of them hostage.
   - package-ecosystem: cargo
     directory: /
     schedule:
@@ -16,3 +16,16 @@ updates:
         update-types: ["minor", "patch"]
     commit-message:
       prefix: chore
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: ci
+    ignore:
+      # Its ref names the Rust toolchain to install, not a version of the action.
+      - dependency-name: dtolnay/rust-toolchain
